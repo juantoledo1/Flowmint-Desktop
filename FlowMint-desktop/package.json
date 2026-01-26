@@ -1,0 +1,93 @@
+{
+  "name": "flowmint-desktop",
+  "version": "1.0.0",
+  "description": "FlowMint Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "npm run build-frontend && electron-builder --dir",
+    "dist": "npm run build-frontend && electron-builder",
+    "build-frontend": "vite build --outDir ../dist/frontend --base ./",
+    "pack": "electron-builder --dir",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev",
+    "prisma:studio": "npx prisma studio",
+    "prisma:seed": "node prisma/seed.js"
+  },
+  "keywords": [
+    "flowmint",
+    "desktop",
+    "appointment",
+    "management"
+  ],
+  "author": "FlowMint Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@prisma/client": "^5.22.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "prisma": "^5.22.0",
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.1.2",
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "electron-updater": "^6.7.3",
+    "express": "^4.21.2",
+    "nodemon": "^3.1.7",
+    "sqlite3": "^5.1.6"
+  },
+  "build": {
+    "appId": "com.flowmint.desktop",
+    "productName": "FlowMint",
+    "copyright": "Copyright © 2026 FlowMint Team",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "dist/frontend/**/*",
+      "node_modules/**/*",
+      "prisma/schema.prisma",
+      "prisma/migrations/**/*"
+    ],
+    "dmg": {
+      "contents": [
+        {
+          "x": 110,
+          "y": 150
+        },
+        {
+          "x": 240,
+          "y": 150,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "assets/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Office"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowMint - Ganancias</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0a1f, #1a0a2e, #2a1050, #1a0a2e, #0f0a1a);
+      color: white;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .grid-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+      z-index: -1;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: rgba(10, 10, 31, 0.8);
+      border-right: 1px solid #8b5cf6;
+      position: fixed;
+      height: 100vh;
+      padding: 20px 0;
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid #555;
+      margin-bottom: 20px;
+    }
+
+    .logo h1 {
+      color: #00f3ff;
+      font-size: 1.8rem;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0 10px;
+    }
+
+    .nav-item {
+      margin-bottom: 5px;
+    }
+
+    .nav-link {
+      display: block;
+      color: #b8b8d1;
+      text-decoration: none;
+      padding: 12px 15px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(139, 92, 246, 0.2);
+      color: #00f3ff;
+      border-left: 3px solid #00f3ff;
+    }
+
+    .nav-link i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #555;
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      color: #00f3ff;
+      font-size: 1.8rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(139, 92, 246, 0.2);
+      padding: 8px 15px;
+      border-radius: 20px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00f3ff, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, #ff006e, #ff6d00);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 0, 110, 0.4);
+    }
+
+    .content-area {
+      background: rgba(30, 36, 64, 0.7);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #00f3ff;
+    }
+
+    .filters {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      color: #b8b8d1;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background: rgba(10, 10, 31, 0.7);
+      color: white;
+      min-width: 150px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f3ff, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      align-self: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 243, 255, 0.4);
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #8b5cf6;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      color: #00f3ff;
+      margin: 10px 0;
+    }
+
+    .stat-label {
+      color: #b8b8d1;
+      font-size: 0.9rem;
+    }
+
+    .reports-container {
+      margin-top: 30px;
+    }
+
+    .report-section {
+      margin-bottom: 30px;
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #8b5cf6;
+    }
+
+    .report-title {
+      color: #00f3ff;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .report-table th, .report-table td {
+      padding: 10px 15px;
+      text-align: left;
+      border-bottom: 1px solid #555;
+    }
+
+    .report-table th {
+      background: rgba(139, 92, 246, 0.3);
+      color: #00f3ff;
+      font-weight: 600;
+    }
+
+    .report-table tr:hover {
+      background: rgba(139, 92, 246, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <div class="sidebar">
+    <div class="logo">
+      <h1>🎮 FlowMint</h1>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a href="dashboard.html" class="nav-link">
+          <i>📊</i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="clientes.html" class="nav-link">
+          <i>👥</i> Clientes
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="empleados.html" class="nav-link">
+          <i>👤</i> Empleados
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="servicios.html" class="nav-link">
+          <i>✂️</i> Servicios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="turnos.html" class="nav-link">
+          <i>📅</i> Turnos
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="usuarios.html" class="nav-link">
+          <i>⚙️</i> Usuarios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="ganancias.html" class="nav-link active">
+          <i>💰</i> Ganancias
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="chat-ia.html" class="nav-link">
+          <i>🤖</i> Chat IA
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <h1 class="header-title">Reportes de Ganancias</h1>
+      <div class="user-info">
+        <div class="user-profile">
+          <div class="user-avatar" id="userInitial">U</div>
+          <span id="userName">Usuario</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Cerrar Sesión</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="startDate">Fecha Inicio:</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="filter-group">
+          <label for="endDate">Fecha Fin:</label>
+          <input type="date" id="endDate">
+        </div>
+        <div class="filter-group">
+          <label for="reportType">Tipo de Reporte:</label>
+          <select id="reportType">
+            <option value="daily">Diario</option>
+            <option value="weekly">Semanal</option>
+            <option value="monthly">Mensual</option>
+            <option value="yearly">Anual</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="generateReportBtn">Generar Reporte</button>
+      </div>
+
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-number" id="totalEarnings">0</div>
+          <div class="stat-label">Ganancias Totales</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalAppointments">0</div>
+          <div class="stat-label">Turnos Atendidos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="avgPerAppointment">0</div>
+          <div class="stat-label">Promedio por Turno</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="topService">-</div>
+          <div class="stat-label">Servicio Más Rentable</div>
+        </div>
+      </div>
+
+      <div class="reports-container">
+        <div class="report-section">
+          <h3 class="report-title">Resumen de Ganancias</h3>
+          <table class="report-table" id="earningsSummaryTable">
+            <thead>
+              <tr>
+                <th>Periodo</th>
+                <th>Ganancias</th>
+                <th>Turnos</th>
+                <th>Promedio</th>
+              </tr>
+            </thead>
+            <tbody id="earningsSummaryBody">
+              <!-- Datos cargados dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-section">
+          <h3 class="report-title">Ganancias por Servicio</h3>
+          <table class="report-table" id="earningsByServiceTable">
+            <thead>
+              <tr>
+                <th>Servicio</th>
+                <th>Ganancias</th>
+                <th>Turnos</th>
+                <th>Promedio</th>
+              </tr>
+            </thead>
+            <tbody id="earningsByServiceBody">
+              <!-- Datos cargados dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-section">
+          <h3 class="report-title">Ganancias por Empleado</h3>
+          <table class="report-table" id="earningsByEmployeeTable">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Ganancias</th>
+                <th>Turnos</th>
+                <th>Promedio</th>
+              </tr>
+            </thead>
+            <tbody id="earningsByEmployeeBody">
+              <!-- Datos cargados dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Verificar autenticación
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token) {
+      window.location.href = 'index.html';
+      exit();
+    }
+
+    // Mostrar información del usuario
+    document.getElementById('userName').textContent = user.username || 'Usuario';
+    document.getElementById('userInitial').textContent = (user.username || 'U').charAt(0).toUpperCase();
+
+    // Evento de logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        // Intentar usar la API de Electron si está disponible
+        if (window.api && window.api.authAPI && window.api.authAPI.logout) {
+          await window.api.authAPI.logout();
+        }
+      } catch (error) {
+        console.error('Error en logout:', error);
+      } finally {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Variables globales
+    let earningsData = {};
+
+    // Cargar datos de ganancias
+    async function loadEarningsData() {
+      try {
+        const startDate = document.getElementById('startDate').value || new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const endDate = document.getElementById('endDate').value || new Date().toISOString().split('T')[0];
+
+        if (window.api && window.api.revenueAPI) {
+          // Usar la API de IPC de Electron
+          earningsData = await window.api.revenueAPI.getSummary(startDate, endDate);
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const response = await fetch(`${config.apiUrl}/revenue/summary?startDate=${startDate}&endDate=${endDate}`);
+          earningsData = response.ok ? await response.json() : {};
+        }
+
+        updateStats();
+        updateEarningsSummary();
+        updateEarningsByService();
+        updateEarningsByEmployee();
+      } catch (error) {
+        console.error('Error al cargar datos de ganancias:', error);
+        alert('Error al cargar los datos de ganancias');
+      }
+    }
+
+    // Actualizar estadísticas
+    function updateStats() {
+      document.getElementById('totalEarnings').textContent = earningsData.totalEarnings ? `$${earningsData.totalEarnings.toFixed(2)}` : '$0.00';
+      document.getElementById('totalAppointments').textContent = earningsData.totalAppointments || 0;
+      document.getElementById('avgPerAppointment').textContent = earningsData.avgPerAppointment ? `$${earningsData.avgPerAppointment.toFixed(2)}` : '$0.00';
+      document.getElementById('topService').textContent = earningsData.topService || '-';
+    }
+
+    // Actualizar resumen de ganancias
+    function updateEarningsSummary() {
+      const tbody = document.getElementById('earningsSummaryBody');
+      tbody.innerHTML = '';
+
+      if (earningsData.summary && Array.isArray(earningsData.summary)) {
+        earningsData.summary.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${item.period}</td>
+            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
+            <td>${item.appointments || 0}</td>
+            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    // Actualizar ganancias por servicio
+    function updateEarningsByService() {
+      const tbody = document.getElementById('earningsByServiceBody');
+      tbody.innerHTML = '';
+
+      if (earningsData.byService && Array.isArray(earningsData.byService)) {
+        earningsData.byService.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${item.service}</td>
+            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
+            <td>${item.appointments || 0}</td>
+            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    // Actualizar ganancias por empleado
+    function updateEarningsByEmployee() {
+      const tbody = document.getElementById('earningsByEmployeeBody');
+      tbody.innerHTML = '';
+
+      if (earningsData.byEmployee && Array.isArray(earningsData.byEmployee)) {
+        earningsData.byEmployee.forEach(item => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${item.employee}</td>
+            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
+            <td>${item.appointments || 0}</td>
+            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    // Evento para generar reporte
+    document.getElementById('generateReportBtn').addEventListener('click', loadEarningsData);
+
+    // Cargar datos iniciales
+    loadEarningsData();
+  </script>
+</body>
+</html>

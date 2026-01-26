@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowMint - Usuarios</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0a0a1f, #1a0a2e, #2a1050, #1a0a2e, #0f0a1a);
+      color: white;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .grid-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+      z-index: -1;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: rgba(10, 10, 31, 0.8);
+      border-right: 1px solid #8b5cf6;
+      position: fixed;
+      height: 100vh;
+      padding: 20px 0;
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid #555;
+      margin-bottom: 20px;
+    }
+
+    .logo h1 {
+      color: #00f3ff;
+      font-size: 1.8rem;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 0 10px;
+    }
+
+    .nav-item {
+      margin-bottom: 5px;
+    }
+
+    .nav-link {
+      display: block;
+      color: #b8b8d1;
+      text-decoration: none;
+      padding: 12px 15px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: rgba(139, 92, 246, 0.2);
+      color: #00f3ff;
+      border-left: 3px solid #00f3ff;
+    }
+
+    .nav-link i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #555;
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      color: #00f3ff;
+      font-size: 1.8rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(139, 92, 246, 0.2);
+      padding: 8px 15px;
+      border-radius: 20px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00f3ff, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, #ff006e, #ff6d00);
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 0, 110, 0.4);
+    }
+
+    .content-area {
+      background: rgba(30, 36, 64, 0.7);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #00f3ff;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f3ff, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 243, 255, 0.4);
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #555;
+    }
+
+    th {
+      background: rgba(139, 92, 246, 0.3);
+      color: #00f3ff;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-action {
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-edit {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #ff006e;
+      color: white;
+    }
+
+    .btn-edit:hover, .btn-delete:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background-color: rgba(30, 36, 64, 0.95);
+      margin: 5% auto;
+      padding: 20px;
+      border: 1px solid #8b5cf6;
+      border-radius: 10px;
+      width: 80%;
+      max-width: 500px;
+      backdrop-filter: blur(10px);
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: #00f3ff;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #b8b8d1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background: rgba(10, 10, 31, 0.7);
+      color: white;
+      box-sizing: border-box;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #00f3ff, #8b5cf6);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: #555;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <div class="sidebar">
+    <div class="logo">
+      <h1>🎮 FlowMint</h1>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item">
+        <a href="dashboard.html" class="nav-link">
+          <i>📊</i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="clientes.html" class="nav-link">
+          <i>👥</i> Clientes
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="empleados.html" class="nav-link">
+          <i>👤</i> Empleados
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="servicios.html" class="nav-link">
+          <i>✂️</i> Servicios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="turnos.html" class="nav-link">
+          <i>📅</i> Turnos
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="usuarios.html" class="nav-link active">
+          <i>⚙️</i> Usuarios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="ganancias.html" class="nav-link">
+          <i>💰</i> Ganancias
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="chat-ia.html" class="nav-link">
+          <i>🤖</i> Chat IA
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <h1 class="header-title">Gestión de Usuarios</h1>
+      <div class="user-info">
+        <div class="user-profile">
+          <div class="user-avatar" id="userInitial">U</div>
+          <span id="userName">Usuario</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Cerrar Sesión</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="section-header">
+        <h2>Lista de Usuarios</h2>
+        <button class="btn-primary" id="addUserBtn">
+          <span>+</span> Nuevo Usuario
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Apellido</th>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <!-- Datos cargados dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para agregar/editar usuario -->
+  <div id="userModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modalTitle">Nuevo Usuario</h2>
+      <form id="userForm">
+        <input type="hidden" id="userId">
+        <div class="form-group">
+          <label for="nombre">Nombre:</label>
+          <input type="text" id="nombre" required>
+        </div>
+        <div class="form-group">
+          <label for="apellido">Apellido:</label>
+          <input type="text" id="apellido" required>
+        </div>
+        <div class="form-group">
+          <label for="user">Usuario:</label>
+          <input type="text" id="user" required>
+        </div>
+        <div class="form-group">
+          <label for="pass">Contraseña:</label>
+          <input type="password" id="pass" required>
+        </div>
+        <div class="form-group">
+          <label for="rol_id">Rol:</label>
+          <select id="rol_id" required>
+            <option value="">Seleccionar rol</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="estado">Estado:</label>
+          <select id="estado" required>
+            <option value="A">Activo</option>
+            <option value="I">Inactivo</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn-save">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Verificar autenticación
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (!token) {
+      window.location.href = 'index.html';
+      exit();
+    }
+
+    // Mostrar información del usuario
+    document.getElementById('userName').textContent = user.username || 'Usuario';
+    document.getElementById('userInitial').textContent = (user.username || 'U').charAt(0).toUpperCase();
+
+    // Evento de logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        // Intentar usar la API de Electron si está disponible
+        if (window.api && window.api.authAPI && window.api.authAPI.logout) {
+          await window.api.authAPI.logout();
+        }
+      } catch (error) {
+        console.error('Error en logout:', error);
+      } finally {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Variables globales
+    let users = [];
+    let roles = [];
+    let editingUserId = null;
+
+    // Cargar usuarios y roles
+    async function loadUsers() {
+      try {
+        // Cargar roles
+        await loadRoles();
+        
+        let usersData;
+        
+        if (window.api && window.api.usersAPI) {
+          // Usar la API de IPC de Electron
+          usersData = await window.api.usersAPI.getAll();
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const response = await fetch(`${config.apiUrl}/usuarios`);
+          usersData = response.ok ? await response.json() : [];
+        }
+
+        users = Array.isArray(usersData) ? usersData : [];
+        renderUsersTable();
+      } catch (error) {
+        console.error('Error al cargar usuarios:', error);
+        alert('Error al cargar la lista de usuarios');
+      }
+    }
+
+    // Cargar roles
+    async function loadRoles() {
+      try {
+        if (window.api && window.api.rolesAPI) {
+          // Usar la API de IPC de Electron
+          roles = await window.api.rolesAPI.getAll();
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const response = await fetch(`${config.apiUrl}/roles`);
+          roles = response.ok ? await response.json() : [];
+        }
+
+        // Actualizar select de roles
+        const rolSelect = document.getElementById('rol_id');
+        rolSelect.innerHTML = '<option value="">Seleccionar rol</option>';
+        
+        roles.forEach(rol => {
+          const option = document.createElement('option');
+          option.value = rol.id;
+          option.textContent = rol.nombre;
+          rolSelect.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Error al cargar roles:', error);
+      }
+    }
+
+    // Renderizar tabla de usuarios
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = '';
+
+      users.forEach(user => {
+        // Buscar nombre del rol
+        const rol = roles.find(r => r.id === user.rol_id);
+        const rolNombre = rol ? rol.nombre : 'N/A';
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${user.usuario_id || user.id}</td>
+          <td>${user.nombre}</td>
+          <td>${user.apellido}</td>
+          <td>${user.user}</td>
+          <td>${rolNombre}</td>
+          <td>${user.estado === 'A' ? 'Activo' : 'Inactivo'}</td>
+          <td class="actions">
+            <button class="btn-action btn-edit" onclick="editUser(${user.usuario_id || user.id})">Editar</button>
+            <button class="btn-action btn-delete" onclick="deleteUser(${user.usuario_id || user.id})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Mostrar modal para nuevo usuario
+    document.getElementById('addUserBtn').addEventListener('click', () => {
+      document.getElementById('modalTitle').textContent = 'Nuevo Usuario';
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+      editingUserId = null;
+      document.getElementById('userModal').style.display = 'block';
+    });
+
+    // Editar usuario
+    window.editUser = async function(userId) {
+      const user = users.find(u => (u.usuario_id || u.id) === userId);
+      if (!user) return;
+
+      document.getElementById('modalTitle').textContent = 'Editar Usuario';
+      document.getElementById('userId').value = user.usuario_id || user.id;
+      document.getElementById('nombre').value = user.nombre || '';
+      document.getElementById('apellido').value = user.apellido || '';
+      document.getElementById('user').value = user.user || '';
+      document.getElementById('pass').value = ''; // No mostrar contraseña actual
+      document.getElementById('rol_id').value = user.rol_id || '';
+      document.getElementById('estado').value = user.estado || 'A';
+
+      editingUserId = userId;
+      document.getElementById('userModal').style.display = 'block';
+    };
+
+    // Eliminar usuario
+    window.deleteUser = async function(userId) {
+      if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) return;
+
+      try {
+        if (window.api && window.api.usersAPI) {
+          // Usar la API de IPC de Electron
+          await window.api.usersAPI.delete(userId);
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          await fetch(`${config.apiUrl}/usuarios/${userId}`, { method: 'DELETE' });
+        }
+
+        loadUsers(); // Recargar la lista
+      } catch (error) {
+        console.error('Error al eliminar usuario:', error);
+        alert('Error al eliminar el usuario');
+      }
+    };
+
+    // Guardar usuario (formulario)
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const userData = {
+        nombre: document.getElementById('nombre').value,
+        apellido: document.getElementById('apellido').value,
+        user: document.getElementById('user').value,
+        pass: document.getElementById('pass').value,
+        rol_id: parseInt(document.getElementById('rol_id').value),
+        estado: document.getElementById('estado').value
+      };
+
+      try {
+        if (window.api && window.api.usersAPI) {
+          // Usar la API de IPC de Electron
+          if (editingUserId) {
+            await window.api.usersAPI.update(editingUserId, userData);
+          } else {
+            await window.api.usersAPI.create(userData);
+          }
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const userId = document.getElementById('userId').value;
+          
+          if (userId) {
+            await fetch(`${config.apiUrl}/usuarios/${userId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(userData)
+            });
+          } else {
+            await fetch(`${config.apiUrl}/usuarios`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(userData)
+            });
+          }
+        }
+
+        // Cerrar modal y recargar lista
+        document.getElementById('userModal').style.display = 'none';
+        loadUsers();
+      } catch (error) {
+        console.error('Error al guardar usuario:', error);
+        alert('Error al guardar el usuario');
+      }
+    });
+
+    // Cerrar modal
+    document.querySelector('.close').addEventListener('click', () => {
+      document.getElementById('userModal').style.display = 'none';
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      document.getElementById('userModal').style.display = 'none';
+    });
+
+    // Cerrar modal al hacer clic fuera
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('userModal');
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    // Cargar usuarios al iniciar
+    loadUsers();
+  </script>
+</body>
+</html>
