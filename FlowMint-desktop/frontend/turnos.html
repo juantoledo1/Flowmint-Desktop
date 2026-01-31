@@ -344,6 +344,148 @@
     #fecha_hora {
       padding-right: 50px; /* Espacio adicional para el icono del calendario */
     }
+
+    .calendar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .month-year-display {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #00f3ff;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .calendar-container {
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 15px;
+      border: 1px solid #8b5cf6;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      max-height: 500px;
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-weight: bold;
+      color: #00f3ff;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .day-header {
+      padding: 8px;
+      font-size: 0.9rem;
+    }
+
+    .calendar-body {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .calendar-day {
+      background: rgba(30, 36, 64, 0.7);
+      border-radius: 6px;
+      min-height: 80px;
+      padding: 4px;
+      border: 1px solid #555;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    .calendar-day:hover {
+      background: rgba(139, 92, 246, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .calendar-day.selected {
+      background: rgba(139, 92, 246, 0.5);
+      border: 1px solid #00f3ff;
+    }
+
+    .calendar-day.other-month {
+      background: rgba(30, 36, 64, 0.3);
+      color: #555;
+    }
+
+    .day-number {
+      font-weight: bold;
+      margin-bottom: 5px;
+      text-align: center;
+    }
+
+    .day-appointments {
+      font-size: 0.7rem;
+      overflow-y: auto;
+      max-height: 60px;
+    }
+
+    .appointment-badge {
+      display: block;
+      background: rgba(0, 243, 255, 0.2);
+      border: 1px solid #00f3ff;
+      border-radius: 4px;
+      padding: 2px 4px;
+      margin: 1px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .appointments-list-container {
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      border: 1px solid #8b5cf6;
+    }
+
+    .appointments-list-container h3 {
+      color: #00f3ff;
+      margin-bottom: 15px;
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .status-pendiente {
+      background: rgba(255, 165, 0, 0.2);
+      border: 1px solid orange;
+      color: orange;
+    }
+
+    .status-confirmado {
+      background: rgba(0, 255, 0, 0.2);
+      border: 1px solid green;
+      color: lightgreen;
+    }
+
+    .status-completado {
+      background: rgba(0, 128, 0, 0.2);
+      border: 1px solid darkgreen;
+      color: lightgreen;
+    }
+
+    .status-cancelado {
+      background: rgba(255, 0, 0, 0.2);
+      border: 1px solid red;
+      color: pink;
+    }
   </style>
 </head>
 <body>
@@ -411,29 +553,52 @@
 
     <div class="content-area">
       <div class="section-header">
-        <h2>Lista de Turnos</h2>
-        <button class="btn-primary" id="addAppointmentBtn">
-          <span>+</span> Nuevo Turno
-        </button>
+        <h2>Calendario de Turnos</h2>
+        <div class="calendar-controls">
+          <button class="btn-primary" id="prevMonthBtn">‹ Anterior</button>
+          <span id="currentMonthYear" class="month-year-display"></span>
+          <button class="btn-primary" id="nextMonthBtn">Siguiente ›</button>
+          <button class="btn-primary" id="todayBtn">Hoy</button>
+          <button class="btn-primary" id="addAppointmentBtn">
+            <span>+</span> Nuevo Turno
+          </button>
+        </div>
       </div>
 
-      <div class="table-container">
-        <table id="appointmentsTable">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Cliente</th>
-              <th>Empleado</th>
-              <th>Servicio</th>
-              <th>Fecha y Hora</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="appointmentsTableBody">
-            <!-- Datos cargados dinámicamente -->
-          </tbody>
-        </table>
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <div class="day-header">Dom</div>
+          <div class="day-header">Lun</div>
+          <div class="day-header">Mar</div>
+          <div class="day-header">Mié</div>
+          <div class="day-header">Jue</div>
+          <div class="day-header">Vie</div>
+          <div class="day-header">Sáb</div>
+        </div>
+        <div id="calendar-body" class="calendar-body">
+          <!-- Días del calendario generados dinámicamente -->
+        </div>
+      </div>
+
+      <div class="appointments-list-container">
+        <h3>Turnos del Día Seleccionado</h3>
+        <div class="table-container">
+          <table id="appointmentsTable">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Cliente</th>
+                <th>Empleado</th>
+                <th>Servicio</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsTableBody">
+              <!-- Datos cargados dinámicamente -->
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -546,7 +711,9 @@
         renderAppointmentsTable();
       } catch (error) {
         console.error('Error al cargar turnos:', error);
-        alert('Error al cargar la lista de turnos');
+        // No mostrar alerta, manejar el error de forma más elegante
+        document.getElementById('appointmentsTableBody').innerHTML =
+          '<tr><td colspan="6" style="text-align: center; color: #ff6b6b;">Error al cargar los turnos. Por favor, inténtelo de nuevo.</td></tr>';
       }
     }
 
@@ -760,6 +927,235 @@
       if (e.target === modal) {
         modal.style.display = 'none';
       }
+    });
+
+    // Variables para el calendario
+    let currentDate = new Date();
+    let selectedDate = null;
+    let allAppointments = [];
+
+    // Función para renderizar el calendario
+    function renderCalendar(date = new Date()) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+
+      // Actualizar el encabezado del mes/año
+      const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                         'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      document.getElementById('currentMonthYear').textContent = `${monthNames[month]} ${year}`;
+
+      // Obtener el primer día del mes y el número de días
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Limpiar el cuerpo del calendario
+      const calendarBody = document.getElementById('calendar-body');
+      calendarBody.innerHTML = '';
+
+      // Agregar celdas vacías para los días anteriores al primer día del mes
+      for (let i = 0; i < firstDay; i++) {
+        const dayCell = document.createElement('div');
+        dayCell.className = 'calendar-day other-month';
+        calendarBody.appendChild(dayCell);
+      }
+
+      // Agregar celdas para cada día del mes
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dayDate = new Date(year, month, day);
+        const dayCell = document.createElement('div');
+        dayCell.className = 'calendar-day';
+        dayCell.dataset.date = dayDate.toISOString().split('T')[0];
+
+        // Marcar como seleccionado si es la fecha actualmente seleccionada
+        if (selectedDate && dayDate.toDateString() === selectedDate.toDateString()) {
+          dayCell.classList.add('selected');
+        }
+
+        // Agregar evento de clic
+        dayCell.addEventListener('click', () => {
+          // Remover selección anterior
+          document.querySelectorAll('.calendar-day.selected').forEach(el => {
+            el.classList.remove('selected');
+          });
+
+          // Agregar nueva selección
+          dayCell.classList.add('selected');
+          selectedDate = dayDate;
+
+          // Cargar turnos para este día
+          loadAppointmentsForDate(dayDate);
+        });
+
+        // Contenido del día
+        const dayNumber = document.createElement('div');
+        dayNumber.className = 'day-number';
+        dayNumber.textContent = day;
+        dayCell.appendChild(dayNumber);
+
+        // Contenedor para los turnos del día
+        const dayAppointments = document.createElement('div');
+        dayAppointments.className = 'day-appointments';
+        dayAppointments.id = `day-appointments-${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        dayCell.appendChild(dayAppointments);
+
+        calendarBody.appendChild(dayCell);
+      }
+
+      // Actualizar los badges de turnos en el calendario
+      updateCalendarAppointments();
+    }
+
+    // Función para actualizar los badges de turnos en el calendario
+    function updateCalendarAppointments() {
+      // Limpiar todos los badges
+      document.querySelectorAll('.day-appointments').forEach(container => {
+        container.innerHTML = '';
+      });
+
+      // Agrupar turnos por fecha
+      const appointmentsByDate = {};
+      allAppointments.forEach(appointment => {
+        const date = new Date(appointment.fecha_hora).toISOString().split('T')[0];
+        if (!appointmentsByDate[date]) {
+          appointmentsByDate[date] = [];
+        }
+        appointmentsByDate[date].push(appointment);
+      });
+
+      // Agregar badges a cada día
+      Object.keys(appointmentsByDate).forEach(date => {
+        const appointments = appointmentsByDate[date];
+        const [year, month, day] = date.split('-');
+        const dayContainer = document.getElementById(`day-appointments-${year}-${month}-${day}`);
+        if (dayContainer) {
+          appointments.slice(0, 3).forEach(appointment => { // Mostrar máximo 3 turnos por día en el calendario
+            const badge = document.createElement('span');
+            badge.className = 'appointment-badge';
+            const time = new Date(appointment.fecha_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            badge.textContent = `${time} - ${appointment.servicio?.nombre || 'Servicio'}`;
+            badge.title = `${time} - ${appointment.cliente?.nombre || 'Cliente'} - ${appointment.estado}`;
+            dayContainer.appendChild(badge);
+          });
+
+          if (appointments.length > 3) {
+            const moreBadge = document.createElement('span');
+            moreBadge.className = 'appointment-badge';
+            moreBadge.textContent = `+${appointments.length - 3} más`;
+            dayContainer.appendChild(moreBadge);
+          }
+        }
+      });
+    }
+
+    // Función para cargar turnos para una fecha específica
+    function loadAppointmentsForDate(date) {
+      try {
+        // Filtrar turnos por la fecha seleccionada desde los turnos ya cargados
+        const selectedDateString = date.toISOString().split('T')[0];
+        const filteredAppointments = allAppointments.filter(appointment => {
+          const appointmentDate = new Date(appointment.fecha_hora).toISOString().split('T')[0];
+          return appointmentDate === selectedDateString;
+        });
+
+        // Ordenar por hora
+        filteredAppointments.sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
+
+        // Renderizar turnos en la tabla
+        renderAppointmentsTable(filteredAppointments);
+      } catch (error) {
+        console.error('Error al cargar turnos para la fecha:', error);
+      }
+    }
+
+    // Función para renderizar turnos en la tabla
+    function renderAppointmentsTable(appointments) {
+      const tbody = document.getElementById('appointmentsTableBody');
+      tbody.innerHTML = '';
+
+      if (!appointments) {
+        // Si no hay datos aún, mostrar mensaje de carga
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="6" style="text-align: center; color: #b8b8d1;">Seleccione un día para ver sus turnos</td>';
+        tbody.appendChild(row);
+        return;
+      }
+
+      if (appointments.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="6" style="text-align: center;">No hay turnos para este día</td>';
+        tbody.appendChild(row);
+        return;
+      }
+
+      appointments.forEach(appointment => {
+        const row = document.createElement('tr');
+        const time = new Date(appointment.fecha_hora).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        row.innerHTML = `
+          <td>${time}</td>
+          <td>${appointment.cliente?.nombre || 'N/A'} ${appointment.cliente?.apellido || ''}</td>
+          <td>${appointment.empleado?.nombre || 'N/A'} ${appointment.empleado?.apellido || ''}</td>
+          <td>${appointment.servicio?.nombre || 'N/A'}</td>
+          <td><span class="status-badge status-${appointment.estado}">${appointment.estado}</span></td>
+          <td>
+            <button class="btn-edit" onclick="editAppointment(${appointment.turno_id})">Editar</button>
+            <button class="btn-delete" onclick="deleteAppointment(${appointment.turno_id})">Eliminar</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Modificar la función original loadAppointments para integrar el calendario
+    const originalLoadAppointments = window.loadAppointments;
+    window.loadAppointments = async function() {
+      try {
+        // Cargar datos relacionados
+        await loadRelatedData();
+
+        let appointmentsData;
+
+        if (window.api && window.api.turnosAPI) {
+          // Usar la API de IPC de Electron
+          appointmentsData = await window.api.turnosAPI.getAll();
+        } else {
+          // Fallback a fetch si no estamos en Electron
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const response = await fetch(`${config.apiUrl}/turnos`);
+          appointmentsData = response.ok ? await response.json() : [];
+        }
+
+        // Almacenar todos los turnos para el calendario
+        allAppointments = Array.isArray(appointmentsData) ? appointmentsData : [];
+
+        // Renderizar el calendario con los turnos
+        renderCalendar(currentDate);
+        updateCalendarAppointments();
+
+        // Actualizar la tabla principal con todos los turnos (opcional)
+        appointments = allAppointments;
+        renderAppointmentsTable();
+      } catch (error) {
+        console.error('Error al cargar turnos:', error);
+        document.getElementById('appointmentsTableBody').innerHTML =
+          '<tr><td colspan="6" style="text-align: center; color: #ff6b6b;">Error al cargar los turnos. Por favor, inténtelo de nuevo.</td></tr>';
+      }
+    };
+
+    // Eventos para los botones de navegación del calendario
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar(currentDate);
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar(currentDate);
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      currentDate = new Date();
+      renderCalendar(currentDate);
     });
 
     // Cargar turnos al iniciar
