@@ -181,6 +181,28 @@
       min-width: 150px;
     }
 
+    input[type="date"] {
+      font-family: inherit;
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background: rgba(10, 10, 31, 0.7);
+      color: white;
+      min-width: 150px;
+      cursor: pointer;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      background-color: #8b5cf6;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      background-color: #00f3ff;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #00f3ff, #8b5cf6);
       color: white;
@@ -211,12 +233,19 @@
       padding: 20px;
       text-align: center;
       border: 1px solid #8b5cf6;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(20, 20, 51, 0.7);
     }
 
     .stat-number {
       font-size: 2rem;
       color: #00f3ff;
       margin: 10px 0;
+      font-weight: bold;
     }
 
     .stat-label {
@@ -262,6 +291,58 @@
 
     .report-table tr:hover {
       background: rgba(139, 92, 246, 0.1);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #00f3ff;
+      font-size: 1.2rem;
+    }
+    
+    .chart-container {
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 30px;
+      border: 1px solid #8b5cf6;
+      height: 400px;
+      overflow: hidden;
+    }
+    
+    .chart-title {
+      color: #00f3ff;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+    
+    #earningsChart {
+      width: 100% !important;
+      height: 300px !important;
+      max-width: 100%;
+    }
+    
+    .business-insights {
+      background: rgba(10, 10, 31, 0.5);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 30px;
+      border: 1px solid #8b5cf6;
+    }
+    
+    .insights-title {
+      color: #00f3ff;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+    
+    .insight-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #555;
+    }
+    
+    .insight-item:last-child {
+      border-bottom: none;
     }
   </style>
 </head>
@@ -352,7 +433,7 @@
 
       <div class="stats-container">
         <div class="stat-card">
-          <div class="stat-number" id="totalEarnings">0</div>
+          <div class="stat-number" id="totalEarnings">$0.00</div>
           <div class="stat-label">Ganancias Totales</div>
         </div>
         <div class="stat-card">
@@ -360,18 +441,44 @@
           <div class="stat-label">Turnos Atendidos</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number" id="avgPerAppointment">0</div>
+          <div class="stat-number" id="avgPerAppointment">$0.00</div>
           <div class="stat-label">Promedio por Turno</div>
         </div>
         <div class="stat-card">
           <div class="stat-number" id="topService">-</div>
           <div class="stat-label">Servicio Más Rentable</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-number" id="topEmployee">-</div>
+          <div class="stat-label">Empleado Destacado</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Evolución de Ganancias</div>
+        <canvas id="earningsChart"></canvas>
+      </div>
+
+      <div class="business-insights">
+        <div class="insights-title">Insights del Negocio</div>
+        <div class="insight-item">
+          <strong>Tendencia:</strong> <span id="trendInfo">-</span>
+        </div>
+        <div class="insight-item">
+          <strong>Día Más Rentable:</strong> <span id="bestDay">-</span>
+        </div>
+        <div class="insight-item">
+          <strong>Servicio Estrella:</strong> <span id="starService">-</span>
+        </div>
+        <div class="insight-item">
+          <strong>Recomendación:</strong> <span id="recommendation">-</span>
+        </div>
       </div>
 
       <div class="reports-container">
         <div class="report-section">
           <h3 class="report-title">Resumen de Ganancias</h3>
+          <div id="loadingSummary" class="loading" style="display: none;">Cargando...</div>
           <table class="report-table" id="earningsSummaryTable">
             <thead>
               <tr>
@@ -389,6 +496,7 @@
 
         <div class="report-section">
           <h3 class="report-title">Ganancias por Servicio</h3>
+          <div id="loadingService" class="loading" style="display: none;">Cargando...</div>
           <table class="report-table" id="earningsByServiceTable">
             <thead>
               <tr>
@@ -406,6 +514,7 @@
 
         <div class="report-section">
           <h3 class="report-title">Ganancias por Empleado</h3>
+          <div id="loadingEmployee" class="loading" style="display: none;">Cargando...</div>
           <table class="report-table" id="earningsByEmployeeTable">
             <thead>
               <tr>
@@ -424,6 +533,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     // Verificar autenticación
     const token = localStorage.getItem('token');
@@ -456,39 +566,105 @@
 
     // Variables globales
     let earningsData = {};
+    let earningsChart = null;
 
     // Cargar datos de ganancias
     async function loadEarningsData() {
       try {
+        // Mostrar indicadores de carga
+        document.getElementById('loadingSummary').style.display = 'block';
+        document.getElementById('loadingService').style.display = 'block';
+        document.getElementById('loadingEmployee').style.display = 'block';
+        
         const startDate = document.getElementById('startDate').value || new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
         const endDate = document.getElementById('endDate').value || new Date().toISOString().split('T')[0];
+        const reportType = document.getElementById('reportType').value;
 
         if (window.api && window.api.revenueAPI) {
-          // Usar la API de IPC de Electron
-          earningsData = await window.api.revenueAPI.getSummary(startDate, endDate);
+          // Obtener todos los datos necesarios
+          earningsData.summary = [];
+          earningsData.byService = [];
+          earningsData.byEmployee = [];
+          
+          // Obtener el resumen general
+          earningsData.general = await window.api.revenueAPI.getSummary(startDate, endDate);
+          
+          // Obtener datos detallados según el tipo de reporte
+          switch(reportType) {
+            case 'daily':
+              earningsData.summary = await window.api.revenueAPI.getDaily(startDate, endDate);
+              break;
+            case 'weekly':
+              earningsData.summary = await window.api.revenueAPI.getWeekly(startDate, endDate);
+              break;
+            case 'monthly':
+              earningsData.summary = await window.api.revenueAPI.getMonthly(startDate, endDate);
+              break;
+            case 'yearly':
+              earningsData.summary = await window.api.revenueAPI.getYearly(startDate, endDate);
+              break;
+          }
+          
+          // Obtener datos por servicio y empleado
+          earningsData.byService = await window.api.revenueAPI.getMonthlyByService(startDate, endDate);
+          earningsData.byEmployee = await window.api.revenueAPI.getMonthlyByEmployee(startDate, endDate);
+          
         } else {
           // Fallback a fetch si no estamos en Electron
           const config = { apiUrl: 'http://localhost:8080/api' };
           const response = await fetch(`${config.apiUrl}/revenue/summary?startDate=${startDate}&endDate=${endDate}`);
-          earningsData = response.ok ? await response.json() : {};
+          earningsData.general = response.ok ? await response.json() : {};
         }
 
         updateStats();
         updateEarningsSummary();
         updateEarningsByService();
         updateEarningsByEmployee();
+        updateChart();
+        updateBusinessInsights();
+        
+        // Ocultar indicadores de carga
+        document.getElementById('loadingSummary').style.display = 'none';
+        document.getElementById('loadingService').style.display = 'none';
+        document.getElementById('loadingEmployee').style.display = 'none';
+        
       } catch (error) {
         console.error('Error al cargar datos de ganancias:', error);
-        alert('Error al cargar los datos de ganancias');
+        alert('Error al cargar los datos de ganancias: ' + error.message);
+        
+        // Ocultar indicadores de carga incluso si hay error
+        document.getElementById('loadingSummary').style.display = 'none';
+        document.getElementById('loadingService').style.display = 'none';
+        document.getElementById('loadingEmployee').style.display = 'none';
       }
     }
 
     // Actualizar estadísticas
     function updateStats() {
-      document.getElementById('totalEarnings').textContent = earningsData.totalEarnings ? `$${earningsData.totalEarnings.toFixed(2)}` : '$0.00';
-      document.getElementById('totalAppointments').textContent = earningsData.totalAppointments || 0;
-      document.getElementById('avgPerAppointment').textContent = earningsData.avgPerAppointment ? `$${earningsData.avgPerAppointment.toFixed(2)}` : '$0.00';
-      document.getElementById('topService').textContent = earningsData.topService || '-';
+      // Usar los datos del objeto general
+      document.getElementById('totalEarnings').textContent = earningsData.general && earningsData.general.total ? `$${earningsData.general.total.toFixed(2)}` : '$0.00';
+      document.getElementById('totalAppointments').textContent = earningsData.general && earningsData.general.totalTurnos ? earningsData.general.totalTurnos : '0';
+      document.getElementById('avgPerAppointment').textContent = earningsData.general && earningsData.general.promedioPorTurno ? `$${earningsData.general.promedioPorTurno.toFixed(2)}` : '$0.00';
+      
+      // Para el servicio más rentable, encontrar el que tiene mayores ganancias
+      if (earningsData.byService && earningsData.byService.length > 0) {
+        let topService = earningsData.byService.reduce((prev, current) => 
+          (prev.total || 0) > (current.total || 0) ? prev : current
+        );
+        document.getElementById('topService').textContent = topService.servicio || topService.nombre || '-';
+      } else {
+        document.getElementById('topService').textContent = '-';
+      }
+      
+      // Para el empleado destacado, encontrar el que tiene mayores ganancias
+      if (earningsData.byEmployee && earningsData.byEmployee.length > 0) {
+        let topEmployee = earningsData.byEmployee.reduce((prev, current) => 
+          (prev.total || 0) > (current.total || 0) ? prev : current
+        );
+        document.getElementById('topEmployee').textContent = topEmployee.empleado || topEmployee.nombre || '-';
+      } else {
+        document.getElementById('topEmployee').textContent = '-';
+      }
     }
 
     // Actualizar resumen de ganancias
@@ -496,17 +672,45 @@
       const tbody = document.getElementById('earningsSummaryBody');
       tbody.innerHTML = '';
 
-      if (earningsData.summary && Array.isArray(earningsData.summary)) {
+      if (earningsData.summary && Array.isArray(earningsData.summary) && earningsData.summary.length > 0) {
         earningsData.summary.forEach(item => {
+          let period = 'N/A';
+          let earnings = 0;
+          let appointments = 'N/A';
+          let average = 'N/A';
+          
+          // Determinar la estructura de datos según las propiedades disponibles
+          if (item.fecha) { // Caso diario
+            period = new Date(item.fecha).toLocaleDateString();
+            earnings = item.total || 0;
+          } else if (item.año && item.semana) { // Caso semanal
+            period = `${item.año}-W${String(item.semana).padStart(2, '0')}`;
+            earnings = item.total || 0;
+          } else if (item.año && item.mes) { // Caso mensual
+            period = `${item.año}-${String(item.mes).padStart(2, '0')}`;
+            earnings = item.total || 0;
+          } else if (item.año) { // Caso anual
+            period = item.año.toString();
+            earnings = item.total || 0;
+          } else if (item.period) { // Otro formato posible
+            period = item.period;
+            earnings = item.earnings || 0;
+          }
+          
           const row = document.createElement('tr');
           row.innerHTML = `
-            <td>${item.period}</td>
-            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
-            <td>${item.appointments || 0}</td>
-            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+            <td>${period}</td>
+            <td>$${earnings.toFixed(2)}</td>
+            <td>${appointments}</td>
+            <td>${average}</td>
           `;
           tbody.appendChild(row);
         });
+      } else {
+        // Mostrar mensaje si no hay datos
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="4" style="text-align: center;">No hay datos disponibles para el periodo seleccionado</td>`;
+        tbody.appendChild(row);
       }
     }
 
@@ -515,17 +719,22 @@
       const tbody = document.getElementById('earningsByServiceBody');
       tbody.innerHTML = '';
 
-      if (earningsData.byService && Array.isArray(earningsData.byService)) {
+      if (earningsData.byService && Array.isArray(earningsData.byService) && earningsData.byService.length > 0) {
         earningsData.byService.forEach(item => {
           const row = document.createElement('tr');
           row.innerHTML = `
-            <td>${item.service}</td>
-            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
-            <td>${item.appointments || 0}</td>
-            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+            <td>${item.servicio || item.nombre || 'N/A'}</td>
+            <td>$${(item.total || 0).toFixed(2)}</td>
+            <td>${item.appointments || 'N/A'}</td>
+            <td>$${(item.average || 0).toFixed(2)}</td>
           `;
           tbody.appendChild(row);
         });
+      } else {
+        // Mostrar mensaje si no hay datos
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="4" style="text-align: center;">No hay datos disponibles para el periodo seleccionado</td>`;
+        tbody.appendChild(row);
       }
     }
 
@@ -534,17 +743,177 @@
       const tbody = document.getElementById('earningsByEmployeeBody');
       tbody.innerHTML = '';
 
-      if (earningsData.byEmployee && Array.isArray(earningsData.byEmployee)) {
+      if (earningsData.byEmployee && Array.isArray(earningsData.byEmployee) && earningsData.byEmployee.length > 0) {
         earningsData.byEmployee.forEach(item => {
           const row = document.createElement('tr');
           row.innerHTML = `
-            <td>${item.employee}</td>
-            <td>$${item.earnings ? item.earnings.toFixed(2) : '0.00'}</td>
-            <td>${item.appointments || 0}</td>
-            <td>$${item.average ? item.average.toFixed(2) : '0.00'}</td>
+            <td>${item.empleado || item.nombre || 'N/A'}</td>
+            <td>$${(item.total || 0).toFixed(2)}</td>
+            <td>${item.appointments || 'N/A'}</td>
+            <td>$${(item.average || 0).toFixed(2)}</td>
           `;
           tbody.appendChild(row);
         });
+      } else {
+        // Mostrar mensaje si no hay datos
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="4" style="text-align: center;">No hay datos disponibles para el periodo seleccionado</td>`;
+        tbody.appendChild(row);
+      }
+    }
+
+    // Actualizar gráfico
+    function updateChart() {
+      const ctx = document.getElementById('earningsChart').getContext('2d');
+      
+      // Destruir el gráfico anterior si existe
+      if (earningsChart) {
+        earningsChart.destroy();
+      }
+      
+      // Preparar datos para el gráfico
+      let labels = [];
+      let data = [];
+      
+      if (earningsData.summary && earningsData.summary.length > 0) {
+        // Limitar a los últimos 10 períodos para evitar scroll horizontal
+        const dataToShow = earningsData.summary.slice(-10);
+        
+        dataToShow.forEach(item => {
+          if (item.fecha) {
+            labels.push(new Date(item.fecha).toLocaleDateString());
+            data.push(item.total || 0);
+          } else if (item.año && item.mes) {
+            labels.push(`${item.año}-${String(item.mes).padStart(2, '0')}`);
+            data.push(item.total || 0);
+          } else if (item.año) {
+            labels.push(item.año.toString());
+            data.push(item.total || 0);
+          }
+        });
+      }
+      
+      // Crear el gráfico
+      earningsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Ganancias ($)',
+            data: data,
+            borderColor: '#00f3ff',
+            backgroundColor: 'rgba(0, 243, 255, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                color: '#b8b8d1'
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: '#b8b8d1',
+                callback: function(value) {
+                  return '$' + value;
+                }
+              }
+            },
+            x: {
+              grid: {
+                color: 'rgba(255, 255, 255, 0.1)'
+              },
+              ticks: {
+                color: '#b8b8d1',
+                maxRotation: 45,
+                minRotation: 45
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Actualizar insights del negocio
+    function updateBusinessInsights() {
+      // Tendencia
+      if (earningsData.summary && earningsData.summary.length >= 2) {
+        const recentData = earningsData.summary.slice(-2);
+        const current = recentData[recentData.length - 1]?.total || 0;
+        const previous = recentData[recentData.length - 2]?.total || 0;
+        
+        if (previous > 0) {
+          const growth = ((current - previous) / previous) * 100;
+          const trendElement = document.getElementById('trendInfo');
+          if (growth > 0) {
+            trendElement.textContent = `Aumento del ${growth.toFixed(2)}% respecto al período anterior`;
+            trendElement.style.color = '#00f3ff';
+          } else if (growth < 0) {
+            trendElement.textContent = `Disminución del ${Math.abs(growth).toFixed(2)}% respecto al período anterior`;
+            trendElement.style.color = '#ff6b6b';
+          } else {
+            trendElement.textContent = `Sin cambios respecto al período anterior`;
+            trendElement.style.color = '#b8b8d1';
+          }
+        }
+      }
+      
+      // Día más rentable
+      if (earningsData.summary && earningsData.summary.length > 0) {
+        const mostProfitable = earningsData.summary.reduce((max, current) => 
+          (current.total || 0) > (max.total || 0) ? current : max, {total: 0});
+        
+        if (mostProfitable.fecha) {
+          document.getElementById('bestDay').textContent = 
+            `${new Date(mostProfitable.fecha).toLocaleDateString()} ($${mostProfitable.total?.toFixed(2) || '0.00'})`;
+        } else if (mostProfitable.año && mostProfitable.mes) {
+          document.getElementById('bestDay').textContent = 
+            `${mostProfitable.año}-${String(mostProfitable.mes).padStart(2, '0')} ($${mostProfitable.total?.toFixed(2) || '0.00'})`;
+        } else {
+          document.getElementById('bestDay').textContent = 'N/A';
+        }
+      }
+      
+      // Servicio estrella
+      if (earningsData.byService && earningsData.byService.length > 0) {
+        const topService = earningsData.byService.reduce((max, current) => 
+          (current.total || 0) > (max.total || 0) ? current : max, {total: 0});
+        document.getElementById('starService').textContent = 
+          `${topService.servicio || topService.nombre || 'N/A'} ($${topService.total?.toFixed(2) || '0.00'})`;
+      }
+      
+      // Recomendación
+      const totalEarnings = parseFloat(document.getElementById('totalEarnings').textContent.replace('$', '').replace(',', '')) || 0;
+      const totalAppointments = parseInt(document.getElementById('totalAppointments').textContent) || 0;
+      
+      if (totalEarnings > 0 && totalAppointments > 0) {
+        const avgPerAppointment = totalEarnings / totalAppointments;
+        let recommendation = '';
+        
+        if (avgPerAppointment < 20) {
+          recommendation = 'Considera aumentar precios o promocionar servicios de mayor valor.';
+        } else if (avgPerAppointment < 40) {
+          recommendation = 'Buena media, considera paquetes de servicios para incrementar valor promedio.';
+        } else {
+          recommendation = '¡Excelente rendimiento! Considera expandir horarios o contratar más personal.';
+        }
+        
+        document.getElementById('recommendation').textContent = recommendation;
+      } else {
+        document.getElementById('recommendation').textContent = 'Necesita más datos para análisis.';
       }
     }
 
@@ -552,7 +921,17 @@
     document.getElementById('generateReportBtn').addEventListener('click', loadEarningsData);
 
     // Cargar datos iniciales
-    loadEarningsData();
+    document.addEventListener('DOMContentLoaded', function() {
+      // Establecer fechas por defecto (últimos 30 días)
+      const today = new Date();
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      
+      document.getElementById('startDate').valueAsDate = thirtyDaysAgo;
+      document.getElementById('endDate').valueAsDate = today;
+      
+      loadEarningsData();
+    });
   </script>
 </body>
 </html>
