@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "FlowMint Desktop Application",
   "main": "main.js",
+  "homepage": "https://github.com/flowmint/flowmint-desktop",
+  "author": {
+    "name": "FlowMint Team",
+    "email": "contact@flowmint.local"
+  },
   "scripts": {
     "start": "electron .",
     "build": "npm run build-frontend && electron-builder --dir",
@@ -20,7 +25,6 @@
     "appointment",
     "management"
   ],
-  "author": "FlowMint Team",
   "license": "MIT",
   "devDependencies": {
     "@prisma/client": "^5.22.0",
