@@ -10,7 +10,7 @@ FlowMint Desktop es una aplicación de escritorio para la gestión de turnos, cl
 - ✅ Interfaz web moderna integrada
 - ✅ Empaquetado como aplicación de escritorio con Electron
 - ✅ Instalador independiente para distribución fácil
-- ✅ Asistente de IA integrado (funcionalidad simulada/local)
+- ✅ Asistente integrado (funcionalidad simulada/local)
 
 ## Tecnología
 
