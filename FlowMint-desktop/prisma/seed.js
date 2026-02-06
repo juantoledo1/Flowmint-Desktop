@@ -2,6 +2,7 @@
 
 const { PrismaClient } = require('@prisma/client');
 const path = require('path');
+const crypto = require('crypto');
 
 async function seedDatabase() {
   const dbPath = path.resolve('./flowmint.db');
@@ -16,9 +17,9 @@ async function seedDatabase() {
   try {
     // Crear roles predeterminados
     const roles = [
-      { nombre: 'administrador' },
-      { nombre: 'empleado' },
-      { nombre: 'cliente' }
+      { nombre: 'Administrador' },
+      { nombre: 'Empleado' },
+      { nombre: 'Cliente' }
     ];
 
     for (const role of roles) {
@@ -33,20 +34,22 @@ async function seedDatabase() {
 
     // Crear usuario administrador
     const adminRole = await prisma.rol.findUnique({
-      where: { nombre: 'administrador' },
+      where: { nombre: 'Administrador' },
     });
 
     if (adminRole) {
-      const crypto = require('crypto');
       const hashedPassword = crypto.createHash('sha256').update('admin123').digest('hex');
 
       await prisma.usuario.upsert({
-        where: { username: 'admin' },
+        where: { user: 'admin' },
         update: {},
         create: {
-          username: 'admin',
-          password: hashedPassword,
-          rolId: adminRole.id,
+          nombre: 'Admin',
+          apellido: 'Principal',
+          user: 'admin',
+          pass: hashedPassword,
+          rol_id: adminRole.id,
+          estado: 'A'
         },
       });
 
@@ -73,14 +76,14 @@ async function seedDatabase() {
 
     // Crear algunos empleados de ejemplo
     const empleadosEjemplo = [
-      { nombre: 'Juan', apellido: 'Pérez', email: 'juan.perez@flowmint.local', especialidad: 'Estilista Senior' },
-      { nombre: 'María', apellido: 'González', email: 'maria.gonzalez@flowmint.local', especialidad: 'Colorista' },
-      { nombre: 'Carlos', apellido: 'Rodríguez', email: 'carlos.rodriguez@flowmint.local', especialidad: 'Barbero' }
+      { nombre: 'Juan', apellido: 'Pérez', puesto: 'Estilista Senior' },
+      { nombre: 'María', apellido: 'González', puesto: 'Colorista' },
+      { nombre: 'Carlos', apellido: 'Rodríguez', puesto: 'Barbero' }
     ];
 
     for (const empleado of empleadosEjemplo) {
       await prisma.empleado.upsert({
-        where: { email: empleado.email },
+        where: { nombre: empleado.nombre, apellido: empleado.apellido },
         update: {},
         create: empleado,
       });
@@ -102,7 +105,7 @@ async function seedDatabase() {
         create: cliente,
       });
     }
-    
+
     console.log('✓ Clientes de ejemplo creados');
 
   } catch (error) {

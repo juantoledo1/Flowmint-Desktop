@@ -19,7 +19,21 @@ function registerIpcHandlers(prisma) {
   const turnosService = new TurnosService(prisma);
   const revenueService = new RevenueService(prisma);
 
-  // Auth Handlers
+  // Función para verificar permisos
+  const checkPermission = async (event, action) => {
+    const currentUser = await authService.getCurrentUser();
+    if (!currentUser) {
+      throw new Error('No autorizado: Usuario no autenticado');
+    }
+
+    if (!authService.hasPermission(action, currentUser)) {
+      throw new Error(`No autorizado: Permiso denegado para ${action}`);
+    }
+
+    return currentUser;
+  };
+
+  // Auth Handlers (sin restricción)
   ipcMain.handle('auth:login', async (event, credentials) => {
     try {
       return await authService.login(credentials);
@@ -42,58 +56,175 @@ function registerIpcHandlers(prisma) {
     }
   });
 
-  // Users Handlers
-  ipcMain.handle('users:getAll', async () => usersService.getAll());
-  ipcMain.handle('users:getById', async (event, id) => usersService.getById(id));
-  ipcMain.handle('users:create', async (event, userData) => usersService.create(userData));
-  ipcMain.handle('users:update', async (event, id, userData) => usersService.update(id, userData));
-  ipcMain.handle('users:delete', async (event, id) => usersService.delete(id));
+  // Users Handlers (restringido)
+  ipcMain.handle('users:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'users:getAll');
+    return usersService.getAll(currentUser);
+  });
+  ipcMain.handle('users:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'users:getById');
+    return usersService.getById(id, currentUser);
+  });
+  ipcMain.handle('users:create', async (event, userData) => {
+    const currentUser = await checkPermission(event, 'users:create');
+    return usersService.create(userData, currentUser);
+  });
+  ipcMain.handle('users:update', async (event, id, userData) => {
+    const currentUser = await checkPermission(event, 'users:update');
+    return usersService.update(id, userData, currentUser);
+  });
+  ipcMain.handle('users:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'users:delete');
+    return usersService.delete(id, currentUser);
+  });
 
-  // Roles Handlers
-  ipcMain.handle('roles:getAll', async () => rolesService.getAll());
-  ipcMain.handle('roles:getById', async (event, id) => rolesService.getById(id));
-  ipcMain.handle('roles:create', async (event, roleData) => rolesService.create(roleData));
-  ipcMain.handle('roles:update', async (event, id, roleData) => rolesService.update(id, roleData));
-  ipcMain.handle('roles:delete', async (event, id) => rolesService.delete(id));
+  // Roles Handlers (restringido)
+  ipcMain.handle('roles:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'roles:getAll');
+    return rolesService.getAll(currentUser);
+  });
+  ipcMain.handle('roles:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'roles:getById');
+    return rolesService.getById(id, currentUser);
+  });
+  ipcMain.handle('roles:create', async (event, roleData) => {
+    const currentUser = await checkPermission(event, 'roles:create');
+    return rolesService.create(roleData, currentUser);
+  });
+  ipcMain.handle('roles:update', async (event, id, roleData) => {
+    const currentUser = await checkPermission(event, 'roles:update');
+    return rolesService.update(id, roleData, currentUser);
+  });
+  ipcMain.handle('roles:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'roles:delete');
+    return rolesService.delete(id, currentUser);
+  });
 
-  // Clients Handlers
-  ipcMain.handle('clients:getAll', async () => clientsService.getAll());
-  ipcMain.handle('clients:getById', async (event, id) => clientsService.getById(id));
-  ipcMain.handle('clients:create', async (event, clientData) => clientsService.create(clientData));
-  ipcMain.handle('clients:update', async (event, id, clientData) => clientsService.update(id, clientData));
-  ipcMain.handle('clients:delete', async (event, id) => clientsService.delete(id));
+  // Clients Handlers (restringido)
+  ipcMain.handle('clients:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'clients:getAll');
+    return clientsService.getAll(currentUser);
+  });
+  ipcMain.handle('clients:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'clients:getById');
+    return clientsService.getById(id, currentUser);
+  });
+  ipcMain.handle('clients:create', async (event, clientData) => {
+    const currentUser = await checkPermission(event, 'clients:create');
+    return clientsService.create(clientData, currentUser);
+  });
+  ipcMain.handle('clients:update', async (event, id, clientData) => {
+    const currentUser = await checkPermission(event, 'clients:update');
+    return clientsService.update(id, clientData, currentUser);
+  });
+  ipcMain.handle('clients:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'clients:delete');
+    return clientsService.delete(id, currentUser);
+  });
 
-  // Employees Handlers
-  ipcMain.handle('employees:getAll', async () => employeesService.getAll());
-  ipcMain.handle('employees:getById', async (event, id) => employeesService.getById(id));
-  ipcMain.handle('employees:create', async (event, employeeData) => employeesService.create(employeeData));
-  ipcMain.handle('employees:update', async (event, id, employeeData) => employeesService.update(id, employeeData));
-  ipcMain.handle('employees:delete', async (event, id) => employeesService.delete(id));
+  // Employees Handlers (restringido)
+  ipcMain.handle('employees:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'employees:getAll');
+    return employeesService.getAll(currentUser);
+  });
+  ipcMain.handle('employees:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'employees:getById');
+    return employeesService.getById(id, currentUser);
+  });
+  ipcMain.handle('employees:create', async (event, employeeData) => {
+    const currentUser = await checkPermission(event, 'employees:create');
+    return employeesService.create(employeeData, currentUser);
+  });
+  ipcMain.handle('employees:update', async (event, id, employeeData) => {
+    const currentUser = await checkPermission(event, 'employees:update');
+    return employeesService.update(id, employeeData, currentUser);
+  });
+  ipcMain.handle('employees:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'employees:delete');
+    return employeesService.delete(id, currentUser);
+  });
 
-  // Services Handlers
-  ipcMain.handle('services:getAll', async () => servicesService.getAll());
-  ipcMain.handle('services:getById', async (event, id) => servicesService.getById(id));
-  ipcMain.handle('services:create', async (event, serviceData) => servicesService.create(serviceData));
-  ipcMain.handle('services:update', async (event, id, serviceData) => servicesService.update(id, serviceData));
-  ipcMain.handle('services:delete', async (event, id) => servicesService.delete(id));
+  // Services Handlers (restringido)
+  ipcMain.handle('services:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'services:getAll');
+    return servicesService.getAll(currentUser);
+  });
+  ipcMain.handle('services:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'services:getById');
+    return servicesService.getById(id, currentUser);
+  });
+  ipcMain.handle('services:create', async (event, serviceData) => {
+    const currentUser = await checkPermission(event, 'services:create');
+    return servicesService.create(serviceData, currentUser);
+  });
+  ipcMain.handle('services:update', async (event, id, serviceData) => {
+    const currentUser = await checkPermission(event, 'services:update');
+    return servicesService.update(id, serviceData, currentUser);
+  });
+  ipcMain.handle('services:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'services:delete');
+    return servicesService.delete(id, currentUser);
+  });
 
-  // Turnos Handlers
-  ipcMain.handle('turnos:getAll', async () => turnosService.getAll());
-  ipcMain.handle('turnos:getById', async (event, id) => turnosService.getById(id));
-  ipcMain.handle('turnos:create', async (event, appointmentData) => turnosService.create(appointmentData));
-  ipcMain.handle('turnos:update', async (event, id, appointmentData) => turnosService.update(id, appointmentData));
-  ipcMain.handle('turnos:delete', async (event, id) => turnosService.delete(id));
+  // Turnos Handlers (restringido)
+  ipcMain.handle('turnos:getAll', async (event) => {
+    const currentUser = await checkPermission(event, 'turnos:getAll');
+    return turnosService.getAll(currentUser);
+  });
+  ipcMain.handle('turnos:getById', async (event, id) => {
+    const currentUser = await checkPermission(event, 'turnos:getById');
+    return turnosService.getById(id, currentUser);
+  });
+  ipcMain.handle('turnos:create', async (event, appointmentData) => {
+    const currentUser = await checkPermission(event, 'turnos:create');
+    return turnosService.create(appointmentData, currentUser);
+  });
+  ipcMain.handle('turnos:update', async (event, id, appointmentData) => {
+    const currentUser = await checkPermission(event, 'turnos:update');
+    return turnosService.update(id, appointmentData, currentUser);
+  });
+  ipcMain.handle('turnos:delete', async (event, id) => {
+    const currentUser = await checkPermission(event, 'turnos:delete');
+    return turnosService.delete(id, currentUser);
+  });
 
-  // Revenue Handlers
-  ipcMain.handle('revenue:getDaily', async (event, startDate, endDate) => revenueService.getDaily(startDate, endDate));
-  ipcMain.handle('revenue:getWeekly', async (event, startDate, endDate) => revenueService.getWeekly(startDate, endDate));
-  ipcMain.handle('revenue:getMonthly', async (event, startDate, endDate) => revenueService.getMonthly(startDate, endDate));
-  ipcMain.handle('revenue:getYearly', async (event, startDate, endDate) => revenueService.getYearly(startDate, endDate));
-  ipcMain.handle('revenue:getMonthlyByService', async (event, startDate, endDate) => revenueService.getMonthlyByService(startDate, endDate));
-  ipcMain.handle('revenue:getYearlyByService', async (event, startDate, endDate) => revenueService.getYearlyByService(startDate, endDate));
-  ipcMain.handle('revenue:getMonthlyByEmployee', async (event, startDate, endDate) => revenueService.getMonthlyByEmployee(startDate, endDate));
-  ipcMain.handle('revenue:getYearlyByEmployee', async (event, startDate, endDate) => revenueService.getYearlyByEmployee(startDate, endDate));
-  ipcMain.handle('revenue:getSummary', async (event, startDate, endDate) => revenueService.getSummary(startDate, endDate));
+  // Revenue Handlers (restringido)
+  ipcMain.handle('revenue:getDaily', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getDaily');
+    return revenueService.getDaily(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getWeekly', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getWeekly');
+    return revenueService.getWeekly(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getMonthly', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getMonthly');
+    return revenueService.getMonthly(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getYearly', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getYearly');
+    return revenueService.getYearly(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getMonthlyByService', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getMonthlyByService');
+    return revenueService.getMonthlyByService(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getYearlyByService', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getYearlyByService');
+    return revenueService.getYearlyByService(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getMonthlyByEmployee', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getMonthlyByEmployee');
+    return revenueService.getMonthlyByEmployee(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getYearlyByEmployee', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getYearlyByEmployee');
+    return revenueService.getYearlyByEmployee(startDate, endDate);
+  });
+  ipcMain.handle('revenue:getSummary', async (event, startDate, endDate) => {
+    await checkPermission(event, 'revenue:getSummary');
+    return revenueService.getSummary(startDate, endDate);
+  });
 }
 
 module.exports = {

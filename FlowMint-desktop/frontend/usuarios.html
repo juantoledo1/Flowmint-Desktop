@@ -436,6 +436,12 @@
             <option value="">Seleccionar rol</option>
           </select>
         </div>
+        <div class="form-group" id="empleadoAssociationGroup" style="display: none;">
+          <label for="empleado_id">Empleado Asociado:</label>
+          <select id="empleado_id">
+            <option value="">Seleccionar empleado</option>
+          </select>
+        </div>
         <div class="form-group">
           <label for="estado">Estado:</label>
           <select id="estado" required>
@@ -525,15 +531,18 @@
           roles = response.ok ? await response.json() : [];
         }
 
-        // Actualizar select de roles
+        // Actualizar select de roles (excluyendo el rol 'Cliente')
         const rolSelect = document.getElementById('rol_id');
         rolSelect.innerHTML = '<option value="">Seleccionar rol</option>';
-        
+
         roles.forEach(rol => {
-          const option = document.createElement('option');
-          option.value = rol.id;
-          option.textContent = rol.nombre;
-          rolSelect.appendChild(option);
+          // No mostrar el rol 'Cliente' en el formulario de creación/edición
+          if (rol.nombre.toLowerCase() !== 'cliente') {
+            const option = document.createElement('option');
+            option.value = rol.id;
+            option.textContent = rol.nombre;
+            rolSelect.appendChild(option);
+          }
         });
       } catch (error) {
         console.error('Error al cargar roles:', error);
@@ -574,7 +583,61 @@
       document.getElementById('userId').value = '';
       editingUserId = null;
       document.getElementById('userModal').style.display = 'block';
+
+      // Cargar empleados para la asociación
+      await loadEmployeesForAssociation();
+
+      // Agregar evento para mostrar/ocultar campo de asociación de empleado
+      const rolSelect = document.getElementById('rol_id');
+      const empleadoGroup = document.getElementById('empleadoAssociationGroup');
+
+      rolSelect.addEventListener('change', function() {
+        if (this.value) {
+          const selectedOption = this.options[this.selectedIndex];
+          const rolNombre = selectedOption.text.toLowerCase();
+
+          if (rolNombre.includes('empleado')) {
+            empleadoGroup.style.display = 'block';
+          } else {
+            empleadoGroup.style.display = 'none';
+          }
+        } else {
+          empleadoGroup.style.display = 'none';
+        }
+      });
     });
+
+    // Función para cargar empleados para la asociación
+    async function loadEmployeesForAssociation() {
+      try {
+        const empleadoSelect = document.getElementById('empleado_id');
+        empleadoSelect.innerHTML = '<option value="">Seleccionar empleado</option>';
+
+        if (window.api && window.api.employeesAPI) {
+          const employees = await window.api.employeesAPI.getAll();
+          employees.forEach(employee => {
+            const option = document.createElement('option');
+            option.value = employee.empleado_id || employee.id;
+            option.textContent = `${employee.nombre} ${employee.apellido}`;
+            empleadoSelect.appendChild(option);
+          });
+        } else {
+          // Fallback a fetch
+          const config = { apiUrl: 'http://localhost:8080/api' };
+          const response = await fetch(`${config.apiUrl}/empleados`);
+          const employees = response.ok ? await response.json() : [];
+
+          employees.forEach(employee => {
+            const option = document.createElement('option');
+            option.value = employee.empleado_id || employee.id;
+            option.textContent = `${employee.nombre} ${employee.apellido}`;
+            empleadoSelect.appendChild(option);
+          });
+        }
+      } catch (error) {
+        console.error('Error al cargar empleados para asociación:', error);
+      }
+    }
 
     // Editar usuario
     window.editUser = async function(userId) {
@@ -590,8 +653,24 @@
       document.getElementById('rol_id').value = user.rol_id || '';
       document.getElementById('estado').value = user.estado || 'A';
 
+      // Si el usuario tiene un empleado asociado, seleccionarlo
+      if (user.empleado_id) {
+        document.getElementById('empleado_id').value = user.empleado_id;
+      }
+
       editingUserId = userId;
       document.getElementById('userModal').style.display = 'block';
+
+      // Mostrar campo de asociación si el rol es empleado
+      const rolSelect = document.getElementById('rol_id');
+      const empleadoGroup = document.getElementById('empleadoAssociationGroup');
+      const rolNombre = Array.from(rolSelect.options).find(opt => opt.value == user.rol_id)?.text?.toLowerCase() || '';
+
+      if (rolNombre.includes('empleado')) {
+        empleadoGroup.style.display = 'block';
+      } else {
+        empleadoGroup.style.display = 'none';
+      }
     };
 
     // Eliminar usuario
@@ -627,6 +706,16 @@
         rol_id: parseInt(document.getElementById('rol_id').value),
         estado: document.getElementById('estado').value
       };
+
+      // Si el rol es empleado, incluir el empleado_id
+      const rolSelect = document.getElementById('rol_id');
+      const rolNombre = rolSelect.options[rolSelect.selectedIndex]?.text?.toLowerCase() || '';
+      if (rolNombre.includes('empleado')) {
+        const empleadoId = document.getElementById('empleado_id').value;
+        if (empleadoId) {
+          userData.empleado_id = parseInt(empleadoId);
+        }
+      }
 
       try {
         if (window.api && window.api.usersAPI) {

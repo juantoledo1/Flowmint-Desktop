@@ -42,8 +42,7 @@ async function initializePrisma() {
 async function ensureDefaultRoles(prismaInstance) {
   const roles = [
     { nombre: 'Administrador' },
-    { nombre: 'Empleado' },
-    { nombre: 'Cliente' }
+    { nombre: 'Empleado' }
   ];
 
   for (const roleData of roles) {

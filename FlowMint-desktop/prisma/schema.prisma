@@ -19,10 +19,12 @@ model Usuario {
   pass       String
   correo     String?
   rol_id     Int
+  empleado_id Int?    @unique // Relación opcional con empleado
   estado     String   @default("A")
 
-  // Relación
+  // Relaciones
   rol        Rol      @relation(fields: [rol_id], references: [id])
+  empleado   Empleado? @relation(fields: [empleado_id], references: [empleado_id], onDelete: SetNull)
 }
 
 model Rol {
@@ -48,7 +50,8 @@ model Empleado {
   apellido    String
   puesto      String?
 
-  turnos Turno[]
+  usuario     Usuario? // Relación inversa con Usuario
+  turnos      Turno[]
 }
 
 model Servicio {
